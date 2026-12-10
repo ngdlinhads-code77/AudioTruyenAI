@@ -402,6 +402,19 @@
     height: 30px; padding: 0 8px; border-radius: 7px;
     background: var(--bg-card); border: 1px solid var(--border); font-size: 12px;
   }
+  .mobile-only-btn { display: none; }
+  .player-bgm-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 30px; padding: 0 9px; border-radius: 7px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    color: var(--text-dim); font-size: 12px; font-weight: 600; white-space: nowrap;
+  }
+  .player-bgm-btn.active {
+    color: var(--accent); border-color: rgba(229, 169, 60, 0.55); background: var(--accent-soft);
+  }
+  .player-bgm-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0;
+  }
 
   .auth-card {
     max-width: 420px; margin: 24px auto; padding: 24px;
@@ -452,51 +465,87 @@
     }
     .topbar {
       height: auto;
-      padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
-      gap: 8px;
+      padding: calc(6px + env(safe-area-inset-top)) 10px 6px;
+      gap: 6px;
     }
-    .search-input, .input {
+    .search-input {
+      height: 34px;
       font-size: 16px;
+      padding: 0 12px 0 32px;
     }
+    .search-wrap svg { left: 10px; width: 15px; height: 15px; }
+    .icon-btn { width: 34px; height: 34px; flex-shrink: 0; }
+    .mobile-only-btn { display: inline-flex; }
+    .input { font-size: 16px; }
     .content {
-      padding: 14px 12px 20px;
+      padding: 10px 10px 16px;
       -webkit-overflow-scrolling: touch;
     }
     .banner-strip {
-      grid-template-columns: 1fr;
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
     }
+    .banner-strip::-webkit-scrollbar { display: none; }
+    .banner-card {
+      flex: 0 0 84%;
+      aspect-ratio: 16 / 8;
+      scroll-snap-align: start;
+    }
+    .section-hdr { margin: 14px 0 8px; }
+    .section-title { font-size: 15px; }
+    .chip-row {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 7px;
+      margin-bottom: 10px;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip { flex: 0 0 auto; padding: 6px 12px; font-size: 12px; }
+    .filter-bar { gap: 8px; margin-bottom: 12px; }
     .card-grid {
-      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 10px;
     }
+    .story-body { padding: 8px 8px 10px; }
+    .story-name { font-size: 12px; min-height: 32px; }
     .detail-hero {
       grid-template-columns: 1fr;
-      gap: 14px;
-      padding: 14px;
+      gap: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
     }
     .detail-cover {
-      width: 140px;
+      width: 130px;
       margin: 0 auto;
     }
     .detail-title {
-      font-size: 18px;
+      font-size: 17px;
       text-align: center;
     }
     .detail-meta {
       justify-content: center;
       font-size: 12px;
+      gap: 6px 12px;
     }
     .detail-actions {
       justify-content: center;
     }
     .chapters-panel {
-      padding: 12px;
+      padding: 10px;
+      margin-bottom: 14px;
     }
     .chapters-panel .section-hdr {
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
     }
     #chapFilterInput {
       width: 100% !important;
@@ -504,53 +553,93 @@
     .player-bar {
       order: 2;
       height: auto;
-      grid-template-columns: 1fr;
-      gap: 8px;
-      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      padding: 7px 10px;
     }
     .player-now {
-      gap: 10px;
+      gap: 8px;
     }
     .player-cover {
-      width: 40px;
-      height: 40px;
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
     }
+    .player-title { font-size: 12px; }
+    .player-sub { font-size: 11px; }
     .player-center {
       gap: 4px;
     }
+    .player-controls { gap: 8px; }
+    .ctrl-btn { width: 30px; height: 30px; font-size: 12px; }
+    .ctrl-btn.play { width: 34px; height: 34px; }
+    .seek-row { gap: 6px; font-size: 10px; }
     .player-right {
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
+    }
+    .mini-select, .player-bgm-btn {
+      height: 26px;
+      font-size: 11px;
+      padding: 0 6px;
+    }
+    .player-bar.idle .player-center {
+      display: none;
+    }
+    .player-bar.idle {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+    }
+    .player-bar.idle .player-now {
+      flex: 1;
+      min-width: 0;
+    }
+    .player-bar.idle .player-right {
+      flex-shrink: 0;
+    }
+    .player-bar.idle #speedSelect,
+    .player-bar.idle #timerSelect {
+      display: none;
     }
     #volBar {
       display: none;
     }
     .sidebar {
       order: 3;
-      flex-direction: row;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
       flex-shrink: 0;
       border-right: none;
       border-top: 1px solid var(--border);
-      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-      gap: 6px;
-      overflow-x: auto;
-      overflow-y: hidden;
-      -webkit-overflow-scrolling: touch;
+      padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+      gap: 2px;
+      overflow: hidden;
     }
     .sidebar .brand,
     .sidebar .sidebar-spacer,
     .sidebar .bgm-widget,
-    .sidebar .vip-pill {
+    .sidebar .vip-pill,
+    .sidebar .nav-btn[data-tab="search"],
+    .sidebar .nav-btn[data-tab="settings"] {
       display: none;
     }
     .nav-btn {
-      flex: 0 0 auto;
-      white-space: nowrap;
-      padding: 8px 12px;
-      font-size: 13px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 5px 2px;
+      font-size: 10px;
+      border-radius: 8px;
+      text-align: center;
     }
+    .nav-btn svg { width: 16px; height: 16px; }
     .toast {
-      bottom: 180px;
+      bottom: 140px;
       left: 12px;
       right: 12px;
       text-align: center;
@@ -565,13 +654,13 @@
       <img src="/icon.png" alt="Audio Truyện AI" />
       <div class="brand-title">Audio Truyện AI</div>
     </div>
-    <button class="nav-btn active" data-tab="home">Trang chủ</button>
-    <button class="nav-btn" data-tab="discover">Khám phá</button>
-    <button class="nav-btn" data-tab="categories">Thể loại</button>
-    <button class="nav-btn" data-tab="search">Tìm kiếm</button>
-    <button class="nav-btn" data-tab="library">Thư viện</button>
-    <button class="nav-btn" data-tab="bgm">Nhạc nền</button>
-    <button class="nav-btn" data-tab="settings">Cài đặt</button>
+    <button class="nav-btn active" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Trang chủ</span></button>
+    <button class="nav-btn" data-tab="discover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="10 14 14 10 15.5 8.5 14 10 8.5 15.5"/></svg><span>Khám phá</span></button>
+    <button class="nav-btn" data-tab="categories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Thể loại</span></button>
+    <button class="nav-btn" data-tab="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span>Tìm kiếm</span></button>
+    <button class="nav-btn" data-tab="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Thư viện</span></button>
+    <button class="nav-btn" data-tab="bgm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Nhạc nền</span></button>
+    <button class="nav-btn" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.72 0-1.25.4-1.51 1z"/></svg><span>Cài đặt</span></button>
     <div class="sidebar-spacer"></div>
     <div class="bgm-widget" id="bgmWidget">
       <div class="bgm-top">
@@ -632,6 +721,9 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
         <input class="search-input" id="topSearchInput" placeholder="Tìm tên truyện, tác giả..." />
       </div>
+      <button class="icon-btn mobile-only-btn" id="topSettingsBtn" title="Cài đặt">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.72 0-1.25.4-1.51 1z"/></svg>
+      </button>
       <button class="icon-btn" id="themeBtn" title="Đổi giao diện Sáng / Tối">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
       </button>
@@ -639,7 +731,7 @@
     <main class="content" id="content"></main>
   </div>
 
-  <footer class="player-bar">
+  <footer class="player-bar idle" id="playerBar">
     <div class="player-now">
       <div class="player-cover" id="playerCover"></div>
       <div class="player-info">
@@ -668,6 +760,10 @@
       </div>
     </div>
     <div class="player-right">
+      <button class="player-bgm-btn" id="playerBgmBtn" title="Bật / Tạm dừng nhạc nền">
+        <span class="player-bgm-dot"></span>
+        <span>Nhạc nền</span>
+      </button>
       <select class="mini-select" id="speedSelect" title="Tốc độ đọc">
         <option value="0.75">0.75x</option>
         <option value="1" selected>1.0x</option>
@@ -751,8 +847,24 @@
 
   const audio = document.getElementById("audioEl");
   const bgmAudio = document.getElementById("bgmAudioEl");
+  const nativeBgm = window.webkit?.messageHandlers?.nativeBgm || null;
+  let nativeBgmPlaying = false;
   const contentEl = document.getElementById("content");
   const toastEl = document.getElementById("toast");
+
+  function isBgmPlaying() {
+    return nativeBgm
+      ? (state.local.bgm.enabled && nativeBgmPlaying)
+      : (state.local.bgm.enabled && !bgmAudio.paused);
+  }
+
+  function effectiveBgmVolume() {
+    const b = state.local.bgm;
+    const base = b.muted ? 0 : b.volume;
+    const storyRunning = Boolean(audio.getAttribute("src")) && !audio.paused && !audio.ended;
+    const effective = b.duckOnStory && storyRunning ? base * b.duckRatio : base;
+    return Math.min(1, Math.max(0, effective));
+  }
 
   function showToast(msg) {
     toastEl.textContent = msg;
@@ -948,19 +1060,21 @@
   }
 
   function syncBgmAudioVolume() {
-    const b = state.local.bgm;
-    const base = b.muted ? 0 : b.volume;
-    const storyRunning = Boolean(audio.getAttribute("src")) && !audio.paused && !audio.ended;
-    const effective = b.duckOnStory && storyRunning ? base * b.duckRatio : base;
-    bgmAudio.volume = Math.min(1, Math.max(0, effective));
+    const vol = effectiveBgmVolume();
+    if (nativeBgm) {
+      nativeBgm.postMessage({ action: "volume", volume: vol });
+    } else {
+      bgmAudio.volume = vol;
+    }
   }
 
   function renderBgmWidget() {
     const b = state.local.bgm;
     const tr = getActiveBgmTrack();
     const widget = document.getElementById("bgmWidget");
-    const isPlaying = b.enabled && !bgmAudio.paused;
+    const isPlaying = isBgmPlaying();
     widget.classList.toggle("active", isPlaying);
+    document.getElementById("playerBgmBtn")?.classList.toggle("active", isPlaying);
     document.getElementById("bgmNowTitle").textContent = tr ? tr.title : "Chưa có bài nhạc";
     document.getElementById("bgmPlayIcon").innerHTML = isPlaying
       ? `<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>`
@@ -985,7 +1099,27 @@
       return;
     }
     state.local.bgm.activeId = tr.id;
-    bgmAudio.loop = state.local.bgm.loopMode === "one";
+    const loopOne = state.local.bgm.loopMode === "one";
+    if (nativeBgm) {
+      if (autoPlay) {
+        state.local.bgm.enabled = true;
+        nativeBgmPlaying = true;
+        nativeBgm.postMessage({
+          action: "play",
+          url: tr.url,
+          volume: effectiveBgmVolume(),
+          loop: loopOne,
+        });
+      } else {
+        state.local.bgm.enabled = false;
+        nativeBgmPlaying = false;
+        nativeBgm.postMessage({ action: "pause" });
+      }
+      renderBgmWidget();
+      if (state.tab === "bgm") renderBgmPage();
+      return;
+    }
+    bgmAudio.loop = loopOne;
     if (bgmAudio.getAttribute("src") !== tr.url) {
       bgmAudio.src = tr.url;
       bgmAudio.load();
@@ -1013,9 +1147,11 @@
     const tr = getActiveBgmTrack();
     if (tr) {
       state.local.bgm.activeId = tr.id;
-      bgmAudio.loop = state.local.bgm.loopMode === "one";
-      bgmAudio.src = tr.url;
-      syncBgmAudioVolume();
+      if (!nativeBgm) {
+        bgmAudio.loop = state.local.bgm.loopMode === "one";
+        bgmAudio.src = tr.url;
+        syncBgmAudioVolume();
+      }
       if (state.local.bgm.enabled) {
         playBgmTrackById(tr.id, true);
       }
@@ -1607,6 +1743,7 @@
   }
 
   function updatePlayerMeta(track, playlist, recordHistory = true) {
+    document.getElementById("playerBar")?.classList.toggle("idle", !track);
     document.getElementById("playerTitle").textContent = track?.title || "Chưa chọn chương";
     document.getElementById("playerSub").textContent = playlist?.PlayListName || "";
     const cov = document.getElementById("playerCover");
@@ -1790,7 +1927,7 @@
   function renderBgmPage() {
     const b = state.local.bgm;
     const active = getActiveBgmTrack();
-    const isPlaying = b.enabled && !bgmAudio.paused;
+    const isPlaying = isBgmPlaying();
     const volPct = Math.round(b.volume * 100);
     const duckPct = Math.round(b.duckRatio * 100);
 
@@ -1902,11 +2039,16 @@
         e.stopPropagation();
         const id = btn.dataset.bgmDel;
         const wasCur = state.local.bgm.activeId === id;
-        const wasPlaying = state.local.bgm.enabled && !bgmAudio.paused;
+        const wasPlaying = isBgmPlaying();
         if (wasCur) {
-          bgmAudio.pause();
-          bgmAudio.removeAttribute("src");
-          bgmAudio.load();
+          if (nativeBgm) {
+            nativeBgmPlaying = false;
+            nativeBgm.postMessage({ action: "stop" });
+          } else {
+            bgmAudio.pause();
+            bgmAudio.removeAttribute("src");
+            bgmAudio.load();
+          }
         }
         const res = await fetch(`/api/local/bgm/${encodeURIComponent(id)}`, { method: "DELETE" }).then((r) => r.json()).catch(() => ({ ok: false }));
         if (!res.ok) {
@@ -1963,9 +2105,14 @@
       audio.removeAttribute("src");
       audio.load();
       syncPlayIcon();
-      bgmAudio.pause();
-      bgmAudio.removeAttribute("src");
-      bgmAudio.load();
+      if (nativeBgm) {
+        nativeBgmPlaying = false;
+        nativeBgm.postMessage({ action: "stop" });
+      } else {
+        bgmAudio.pause();
+        bgmAudio.removeAttribute("src");
+        bgmAudio.load();
+      }
       state.queue = [];
       state.queuePlaylist = null;
       state.queueIdx = -1;
@@ -2012,6 +2159,8 @@
   // Navigation events
   document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
   document.getElementById("backBtn").addEventListener("click", goBack);
+  document.getElementById("topSettingsBtn")?.addEventListener("click", () => setTab("settings"));
+  document.getElementById("playerBgmBtn")?.addEventListener("click", () => toggleBgmPlay());
   document.getElementById("themeBtn").addEventListener("click", () => {
     applyTheme(state.local.theme === "light" ? "dark" : "light");
     saveStateNow();
@@ -2021,7 +2170,7 @@
   function toggleBgmPlay() {
     const tr = getActiveBgmTrack();
     if (!tr) return showToast("Chưa có bài nhạc nền");
-    if (state.local.bgm.enabled && !bgmAudio.paused) {
+    if (isBgmPlaying()) {
       playBgmTrackById(tr.id, false);
     } else {
       playBgmTrackById(tr.id, true);
@@ -2039,11 +2188,26 @@
 
   function toggleBgmLoop() {
     state.local.bgm.loopMode = state.local.bgm.loopMode === "one" ? "list" : "one";
-    bgmAudio.loop = state.local.bgm.loopMode === "one";
+    const loopOne = state.local.bgm.loopMode === "one";
+    if (nativeBgm) {
+      nativeBgm.postMessage({ action: "loop", loop: loopOne });
+    } else {
+      bgmAudio.loop = loopOne;
+    }
     renderBgmWidget();
     if (state.tab === "bgm") renderBgmPage();
     saveStateNow();
   }
+
+  window.__onNativeBgmEnded = () => {
+    if (!state.local.bgm.enabled) return;
+    if (state.local.bgm.loopMode === "one") {
+      const tr = getActiveBgmTrack();
+      if (tr) playBgmTrackById(tr.id, true);
+    } else {
+      stepBgmTrack(1);
+    }
+  };
 
   document.getElementById("bgmAddBtn").addEventListener("click", () => {
     document.getElementById("bgmFileInput").click();

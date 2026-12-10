@@ -1,9 +1,13 @@
+import AVFoundation
 import UIKit
 import WebKit
 
-final class MainViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
+final class MainViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     private var webView: WKWebView!
     private var serverPort: Int32 = -1
+    private var bgmPlayer: AVPlayer?
+    private var bgmCurrentUrl: String?
+    private var bgmLoopOne = false
 
     override var preferredStatusBarStyle: UIStatusBarStyle {
         .lightContent
@@ -20,7 +24,11 @@ final class MainViewController: UIViewController, WKNavigationDelegate, WKUIDele
         }
         serverPort = port
 
+        let contentController = WKUserContentController()
+        contentController.add(self, name: "nativeBgm")
+
         let config = WKWebViewConfiguration()
+        config.userContentController = contentController
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.websiteDataStore = .default()
@@ -43,8 +51,19 @@ final class MainViewController: UIViewController, WKNavigationDelegate, WKUIDele
             wv.trailingAnchor.constraint(equalTo: view.trailingAnchor),
         ])
 
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleBgmItemEnded(_:)),
+            name: .AVPlayerItemDidPlayToEndTime,
+            object: nil
+        )
+
         webView = wv
         loadApp()
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
     }
 
     private func startBackend() -> Int32 {
@@ -75,6 +94,62 @@ final class MainViewController: UIViewController, WKNavigationDelegate, WKUIDele
             label.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
             label.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
         ])
+    }
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == "nativeBgm", let body = message.body as? [String: Any] else { return }
+        let action = body["action"] as? String ?? ""
+
+        switch action {
+        case "play":
+            guard let rawUrl = body["url"] as? String, serverPort > 0 else { return }
+            let fullUrlString = rawUrl.hasPrefix("http") ? rawUrl : "http://127.0.0.1:\(serverPort)\(rawUrl)"
+            guard let url = URL(string: fullUrlString) else { return }
+            let volume = Float((body["volume"] as? Double) ?? 0.22)
+            bgmLoopOne = (body["loop"] as? Bool) ?? false
+
+            if bgmPlayer == nil {
+                bgmPlayer = AVPlayer()
+                bgmPlayer?.automaticallyWaitsToMinimizeStalling = false
+            }
+            if bgmCurrentUrl != fullUrlString {
+                bgmCurrentUrl = fullUrlString
+                bgmPlayer?.replaceCurrentItem(with: AVPlayerItem(url: url))
+            }
+            bgmPlayer?.volume = min(1.0, max(0.0, volume))
+            bgmPlayer?.play()
+
+        case "pause":
+            bgmPlayer?.pause()
+
+        case "stop":
+            bgmPlayer?.pause()
+            bgmPlayer?.replaceCurrentItem(with: nil)
+            bgmCurrentUrl = nil
+
+        case "volume":
+            let volume = Float((body["volume"] as? Double) ?? 0.22)
+            bgmPlayer?.volume = min(1.0, max(0.0, volume))
+
+        case "loop":
+            bgmLoopOne = (body["loop"] as? Bool) ?? false
+
+        default:
+            break
+        }
+    }
+
+    @objc private func handleBgmItemEnded(_ note: Notification) {
+        guard let item = note.object as? AVPlayerItem, item == bgmPlayer?.currentItem else { return }
+        if bgmLoopOne {
+            bgmPlayer?.seek(to: .zero) { [weak self] _ in
+                self?.bgmPlayer?.play()
+            }
+        } else {
+            DispatchQueue.main.async { [weak self] in
+                self?.webView?.evaluateJavaScript("window.__onNativeBgmEnded && window.__onNativeBgmEnded()", completionHandler: nil)
+            }
+        }
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
