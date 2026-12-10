@@ -1,0 +1,33 @@
+name: AudioTruyenAI
+options:
+  bundleIdPrefix: com.audiotruyen
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    ENABLE_BITCODE: NO
+    SWIFT_VERSION: "5.0"
+targets:
+  AudioTruyenAI:
+    type: application
+    platform: iOS
+    sources:
+      - path: AudioTruyenAI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.audiotruyen.ai
+        INFOPLIST_FILE: AudioTruyenAI/Info.plist
+        SWIFT_OBJC_BRIDGING_HEADER: AudioTruyenAI/AudioTruyenAI-Bridging-Header.h
+        LIBRARY_SEARCH_PATHS:
+          - $(inherited)
+          - $(PROJECT_DIR)/Vendor
+        OTHER_LDFLAGS:
+          - $(inherited)
+          - -laudio_truyen_ai
+          - -lresolv
+    dependencies:
+      - sdk: Security.framework
+      - sdk: SystemConfiguration.framework
+      - sdk: CFNetwork.framework
+      - sdk: AVFoundation.framework
+      - sdk: WebKit.framework
