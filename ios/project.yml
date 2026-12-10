@@ -30,4 +30,5 @@ targets:
       - sdk: SystemConfiguration.framework
       - sdk: CFNetwork.framework
       - sdk: AVFoundation.framework
+      - sdk: MediaPlayer.framework
       - sdk: WebKit.framework

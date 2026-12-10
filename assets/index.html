@@ -845,7 +845,110 @@
     downloadingIds: new Set(),
   };
 
-  const audio = document.getElementById("audioEl");
+  const nativeStory = window.webkit?.messageHandlers?.nativeStory || null;
+  function createNativeStoryProxy() {
+    let _src = null;
+    let _paused = true;
+    let _ended = false;
+    let _duration = 0;
+    let _currentTime = 0;
+    let _rate = 1;
+    let _vol = 1;
+    const listeners = new Map();
+    const emit = (ev) => {
+      for (const fn of listeners.get(ev) || []) {
+        try { fn(); } catch {}
+      }
+    };
+    const proxy = {
+      onloadedmetadata: null,
+      get src() { return _src || ""; },
+      set src(v) {
+        _src = v || null;
+        _paused = true;
+        _ended = false;
+        _duration = 0;
+        _currentTime = 0;
+        if (_src) {
+          nativeStory.postMessage({ action: "load", url: _src, rate: _rate });
+        } else {
+          nativeStory.postMessage({ action: "clear" });
+        }
+      },
+      getAttribute(name) { return name === "src" ? _src : null; },
+      removeAttribute(name) {
+        if (name === "src") {
+          _src = null;
+          _paused = true;
+          _ended = false;
+          _duration = 0;
+          _currentTime = 0;
+          nativeStory.postMessage({ action: "clear" });
+        }
+      },
+      load() {},
+      play() {
+        if (!_src) return Promise.resolve();
+        _paused = false;
+        _ended = false;
+        nativeStory.postMessage({ action: "play" });
+        return Promise.resolve();
+      },
+      pause() {
+        if (_paused) return;
+        _paused = true;
+        nativeStory.postMessage({ action: "pause" });
+      },
+      get paused() { return _paused; },
+      get ended() { return _ended; },
+      get duration() { return _duration; },
+      get currentTime() { return _currentTime; },
+      set currentTime(t) {
+        const sec = Number(t);
+        if (!Number.isFinite(sec)) return;
+        _currentTime = Math.max(0, sec);
+        nativeStory.postMessage({ action: "seek", time: _currentTime });
+      },
+      get playbackRate() { return _rate; },
+      set playbackRate(r) {
+        const v = Number(r);
+        if (!Number.isFinite(v) || v <= 0) return;
+        _rate = v;
+        nativeStory.postMessage({ action: "rate", rate: _rate });
+      },
+      get defaultPlaybackRate() { return _rate; },
+      set defaultPlaybackRate(r) {
+        const v = Number(r);
+        if (Number.isFinite(v) && v > 0) _rate = v;
+      },
+      get volume() { return _vol; },
+      set volume(v) { _vol = Number(v) || 0; },
+      addEventListener(type, fn) {
+        if (!listeners.has(type)) listeners.set(type, []);
+        listeners.get(type).push(fn);
+      },
+    };
+    window.__nativeStoryEvent = (type, data) => {
+      if (data && typeof data.duration === "number" && Number.isFinite(data.duration)) {
+        _duration = data.duration;
+      }
+      if (data && typeof data.currentTime === "number" && Number.isFinite(data.currentTime)) {
+        _currentTime = data.currentTime;
+      }
+      if (type === "loadedmetadata") {
+        if (typeof proxy.onloadedmetadata === "function") proxy.onloadedmetadata();
+        return;
+      }
+      if (type === "play") { _paused = false; _ended = false; }
+      else if (type === "pause") { _paused = true; }
+      else if (type === "ended") { _paused = true; _ended = true; }
+      else if (type === "error") { _paused = true; }
+      emit(type);
+    };
+    return proxy;
+  }
+
+  const audio = nativeStory ? createNativeStoryProxy() : document.getElementById("audioEl");
   const bgmAudio = document.getElementById("bgmAudioEl");
   const nativeBgm = window.webkit?.messageHandlers?.nativeBgm || null;
   let nativeBgmPlaying = false;
@@ -1699,6 +1802,15 @@
   }
 
   function syncMediaSession(track, playlist) {
+    if (nativeStory) {
+      nativeStory.postMessage({
+        action: "meta",
+        title: track?.title || "",
+        artist: playlist?.Author || "Audio Truyện AI",
+        album: playlist?.PlayListName || "",
+        artwork: playlist?.Image ? mediaUrl(playlist.Image) : "",
+      });
+    }
     if (!("mediaSession" in navigator) || typeof MediaMetadata === "undefined") return;
     if (!track) {
       navigator.mediaSession.metadata = null;
